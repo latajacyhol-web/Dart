@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dart Score</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f0f0f0;
+  }
+  #score {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  canvas {
+    border: 2px solid #333;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>Interaktywna Tarcza Dart</h1>
+<div id="score">Punkty: 0</div>
+<canvas id="dartboard" width="500" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById('dartboard');
+const ctx = canvas.getContext('2d');
+const scoreDisplay = document.getElementById('score');
+
+let totalScore = 0;
+
+// Kolory tarczy (podstawowe)
+const colors = {
+    doubleOuter: '#00FF00',
+    tripleInner: '#FF0000',
+    black: '#000000',
+    white: '#FFFFFF'
+};
+
+// Funkcja rysująca tarczę
+function drawDartboard() {
+    const centerX = canvas.width/2;
+    const centerY = canvas.height/2;
+    const radiusStep = 20;
+    
+    // Rysowanie 20 sektorów
+    for(let i=0; i<20; i++) {
+        const angle = (i * 18) * Math.PI/180; // 360/20 = 18 stopni na sektor
+        const nextAngle = ((i+1) * 18) * Math.PI/180;
+
+        // Kolorowanie sektorów naprzemiennie
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, canvas.width/2, angle, nextAngle);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? colors.black : colors.white;
+        ctx.fill();
+    }
+
+    // Wewnętrzne pierścienie (przykładowe, uproszczone)
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radiusStep*5, 0, 2*Math.PI);
+    ctx.strokeStyle = colors.doubleOuter;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radiusStep*3, 0, 2*Math.PI);
+    ctx.strokeStyle = colors.tripleInner;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+}
+
+drawDartboard();
+
+// Funkcja obliczająca punkty po kliknięciu lub najechaniu
+canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left - canvas.width/2;
+    const y = e.clientY - rect.top - canvas.height/2;
+    const distance = Math.sqrt(x*x + y*y);
+
+    // Prosta logika punktów (przykład)
+    let points = 0;
+    if(distance < 100) points = 50; // bullseye
+    else if(distance < 120) points = 25; // bull
+    else points = 10; // każdy sektor poza środkiem
+
+    scoreDisplay.textContent = `Punkty: ${points}`;
+});
+
+// Kliknięcie dodaje punkty do sumy
+canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left - canvas.width/2;
+    const y = e.clientY - rect.top - canvas.height/2;
+    const distance = Math.sqrt(x*x + y*y);
+
+    let points = 0;
+    if(distance < 100) points = 50;
+    else if(distance < 120) points = 25;
+    else points = 10;
+
+    totalScore += points;
+    scoreDisplay.textContent = `Punkty: ${totalScore}`;
+});
+</script>
+
+</body>
+</html>
